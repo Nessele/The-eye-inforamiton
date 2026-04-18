@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>The Eye · Sharingan Clan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0b0a0c;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    #preloader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 30% 30%, #1a0e0e, #030101);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 0.8s cubic-bezier(0.23, 1, 0.32, 1), visibility 0.8s;
+      backdrop-filter: blur(8px);
+    }
+
+    #preloader.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .eye-container {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas#sharinganCanvas {
+      width: min(70vw, 70vh);
+      height: min(70vw, 70vh);
+      max-width: 400px;
+      max-height: 400px;
+      display: block;
+      filter: drop-shadow(0 0 30px rgba(220, 20, 60, 0.7)) drop-shadow(0 0 60px rgba(180, 0, 30, 0.4));
+      transition: transform 0.2s ease;
+      animation: floatEye 3s infinite alternate ease-in-out;
+    }
+
+    @keyframes floatEye {
+      0% { transform: translateY(0px) scale(1); }
+      100% { transform: translateY(-12px) scale(1.02); }
+    }
+
+    .clan-title-preload {
+      margin-top: 20px;
+      font-size: clamp(3.2rem, 15vw, 6rem);
+      font-weight: 900;
+      letter-spacing: 12px;
+      text-transform: uppercase;
+      color: transparent;
+      -webkit-text-stroke: 1.5px #c41e3a;
+      text-shadow: 0 0 20px #ff1a1a, 0 0 40px #b30000, 0 0 80px #4a0000;
+      opacity: 0;
+      transform: scale(0.8);
+      transition: opacity 0.9s ease, transform 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      font-family: 'Inter', sans-serif;
+      white-space: nowrap;
+    }
+
+    .clan-title-preload.reveal {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .preloader-particles {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .particle {
+      position: absolute;
+      background: rgba(220, 20, 60, 0.25);
+      border-radius: 50%;
+      box-shadow: 0 0 20px #b22222;
+      animation: rise 8s infinite linear;
+    }
+
+    @keyframes rise {
+      0% { transform: translateY(100vh) scale(0); opacity: 0; }
+      20% { opacity: 0.6; }
+      80% { opacity: 0.3; }
+      100% { transform: translateY(-20vh) scale(1.2); opacity: 0; }
+    }
+
+    #main-content {
+      opacity: 0;
+      transition: opacity 0.6s ease 0.3s;
+    }
+
+    #main-content.visible {
+      opacity: 1;
+    }
+
+    .bg-pattern {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        radial-gradient(circle at 20% 30%, rgba(180, 0, 30, 0.08) 0%, transparent 30%),
+        radial-gradient(circle at 80% 70%, rgba(200, 0, 0, 0.06) 0%, transparent 40%),
+        repeating-linear-gradient(45deg, rgba(50, 0, 0, 0.02) 0px, rgba(50, 0, 0, 0.02) 2px, transparent 2px, transparent 10px);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem 5%;
+      backdrop-filter: blur(12px);
+      background: rgba(8, 4, 6, 0.65);
+      border-bottom: 1px solid rgba(220, 20, 60, 0.25);
+      box-shadow: 0 10px 30px -10px rgba(0,0,0,0.7);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mini-sharingan {
+      width: 40px;
+      height: 40px;
+      background: #1f0005;
+      border-radius: 50%;
+      border: 2px solid #c41e3a;
+      box-shadow: 0 0 20px #b3002b;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .mini-sharingan::after {
+      content: "⚫";
+      font-size: 10px;
+      color: #000;
+      text-shadow: 0 0 5px red;
+      transform: rotate(45deg);
+    }
+
+    .logo-text {
+      font-weight: 800;
+      font-size: 1.8rem;
+      letter-spacing: 6px;
+      background: linear-gradient(135deg, #fff0f0, #ffb3b3);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 15px #ff4d4d;
+    }
+
+    .nav-links a {
+      color: #eee;
+      margin-left: 2rem;
+      text-decoration: none;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.9rem;
+      letter-spacing: 2px;
+      padding: 8px 0;
+      border-bottom: 2px solid transparent;
+      transition: 0.3s;
+    }
+
+    .nav-links a:hover {
+      border-bottom-color: #c41e3a;
+      color: #ffaaaa;
+      text-shadow: 0 0 8px red;
+    }
+
+    .hero {
+      min-height: 90vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem 1.5rem;
+      position: relative;
+    }
+
+    .hero-content {
+      max-width: 1000px;
+    }
+
+    .hero h1 {
+      font-size: clamp(3.5rem, 12vw, 7rem);
+      font-weight: 900;
+      background: linear-gradient(to right, #ffffff, #ffb7b7, #ff4d4d);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 40px #b3002b, 0 0 80px #4a0000;
+      letter-spacing: 12px;
+      margin-bottom: 1rem;
+    }
+
+    .hero .sub {
+      font-size: 1.5rem;
+      color: #d4afaf;
+      letter-spacing: 8px;
+      word-spacing: 12px;
+      border-top: 1px solid #c41e3a60;
+      border-bottom: 1px solid #c41e3a60;
+      display: inline-block;
+      padding: 1rem 2.5rem;
+      backdrop-filter: blur(5px);
+      background: rgba(20, 0, 0, 0.25);
+      border-radius: 40px;
+      margin-bottom: 2.5rem;
+    }
+
+    .sharingan-divider {
+      margin: 20px auto;
+      width: 100px;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, #c41e3a, #ff8080, #c41e3a, transparent);
+    }
+
+    .section-title {
+      font-size: 3rem;
+      font-weight: 800;
+      text-align: center;
+      margin: 5rem 0 3rem;
+      color: #ffe5e5;
+      text-shadow: 0 0 20px #a00;
+      letter-spacing: 5px;
+    }
+
+    .goals-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      padding: 0 5% 3rem;
+    }
+
+    .goal-card {
+      background: rgba(10, 0, 2, 0.6);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(200, 30, 60, 0.35);
+      border-radius: 30px;
+      padding: 2.5rem 1.8rem;
+      text-align: center;
+      box-shadow: 0 25px 35px -12px #00000080, 0 0 30px #3a0000 inset;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .goal-card::before {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(220,20,60,0.1) 0%, transparent 70%);
+      opacity: 0;
+      transition: opacity 0.5s;
+      pointer-events: none;
+    }
+
+    .goal-card:hover {
+      transform: translateY(-12px);
+      border-color: #ff4d6d;
+      box-shadow: 0 30px 40px -15px #a00, 0 0 50px #b3002b inset;
+    }
+
+    .goal-card:hover::before {
+      opacity: 1;
+    }
+
+    .goal-icon {
+      font-size: 3.8rem;
+      color: #e63946;
+      margin-bottom: 1.5rem;
+      text-shadow: 0 0 25px red;
+    }
+
+    .goal-card h3 {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+      background: linear-gradient(145deg, #fff, #ffb0b0);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .goal-card p {
+      color: #ccc;
+      font-weight: 400;
+      line-height: 1.6;
+    }
+
+    .about-clan {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 4rem;
+      padding: 3rem 5%;
+      background: rgba(20, 0, 5, 0.3);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid #b2222260;
+      border-bottom: 1px solid #b2222260;
+      margin: 3rem 0;
+    }
+
+    .about-text {
+      flex: 1 1 300px;
+    }
+
+    .about-text h2 {
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: #ffcfcf;
+      margin-bottom: 1.5rem;
+    }
+
+    .about-text p {
+      font-size: 1.2rem;
+      color: #d0c0c0;
+      margin-bottom: 1rem;
+    }
+
+    .stats {
+      display: flex;
+      gap: 2.5rem;
+      flex-wrap: wrap;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 3.5rem;
+      font-weight: 900;
+      color: #ff4d4d;
+      text-shadow: 0 0 30px #c41e3a;
+    }
+
+    .stat-label {
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: #baa7a7;
+    }
+
+    .roster {
+      padding: 2rem 5%;
+      max-width: 800px;
+      margin: 0 auto 3rem;
+      background: rgba(20, 0, 5, 0.25);
+      backdrop-filter: blur(8px);
+      border-radius: 40px;
+      border: 1px solid #c41e3a40;
+    }
+
+    .roster h3 {
+      font-size: 2.5rem;
+      text-align: center;
+      color: #ffbaba;
+      margin-bottom: 2rem;
+    }
+
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    .member {
+      background: #1f050a60;
+      padding: 0.8rem 1.2rem;
+      border-radius: 30px;
+      border-left: 5px solid #c41e3a;
+      font-weight: 500;
+    }
+
+    .member .tag {
+      color: #ffaaaa;
+      font-family: monospace;
+      font-size: 0.9rem;
+      margin-left: 8px;
+    }
+
+    .owner {
+      border-left-color: gold;
+    }
+
+    .co-owner {
+      border-left-color: silver;
+    }
+
+    .join-section {
+      text-align: center;
+      padding: 4rem 1.5rem 6rem;
+    }
+
+    .btn-join {
+      background: transparent;
+      border: 2px solid #c41e3a;
+      color: #fff;
+      padding: 1.3rem 4rem;
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: 8px;
+      border-radius: 60px;
+      backdrop-filter: blur(15px);
+      background: rgba(150, 0, 0, 0.15);
+      box-shadow: 0 0 40px #b3002b;
+      cursor: pointer;
+      transition: 0.3s;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-join:hover {
+      background: #c41e3a;
+      box-shadow: 0 0 70px #ff1a1a;
+      color: black;
+      font-weight: 900;
+      transform: scale(1.05);
+    }
+
+    .discord-tag {
+      color: #bba;
+      font-size: 1.1rem;
+    }
+
+    .discord-tag i {
+      color: #7289da;
+      margin-right: 8px;
+    }
+
+    footer {
+      padding: 2rem 5%;
+      text-align: center;
+      border-top: 1px solid #4a1515;
+      color: #a77;
+      font-size: 0.9rem;
+    }
+
+    .fade-up {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .sound-hint {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: #1a0000e0;
+      color: #ffb0b0;
+      padding: 12px 20px;
+      border-radius: 40px;
+      border: 1px solid #c41e3a;
+      backdrop-filter: blur(5px);
+      font-weight: 600;
+      z-index: 200;
+      transition: opacity 0.5s;
+      box-shadow: 0 0 20px #b3002b;
+      cursor: pointer;
+    }
+
+    .sound-hint i {
+      margin-right: 8px;
+      color: #c41e3a;
+    }
+  </style>
+</head>
+<body>
+
+<div id="preloader">
+  <div class="preloader-particles" id="preloaderParticles"></div>
+  <div class="eye-container">
+    <canvas id="sharinganCanvas" width="500" height="500"></canvas>
+    <div class="clan-title-preload" id="preloadTitle">THE EYE</div>
+  </div>
+</div>
+
+<div id="soundHint" class="sound-hint" style="opacity: 0; pointer-events: none;">
+  <i class="fas fa-volume-up"></i> Нажмите, чтобы включить музыку
+</div>
+
+<div id="main-content">
+  <div class="bg-pattern"></div>
+  
+  <nav class="navbar">
+    <div class="logo">
+      <div class="mini-sharingan"></div>
+      <span class="logo-text">THE EYE</span>
+    </div>
+    <div class="nav-links">
+      <a href="#clan">Клан</a>
+      <a href="#goals">Цели</a>
+      <a href="#roster">Состав</a>
+      <a href="#join">Вступить</a>
+    </div>
+  </nav>
+
+  <section id="clan" class="hero">
+    <div class="hero-content fade-up visible">
+      <h1>THE EYE</h1>
+      <div class="sharingan-divider"></div>
+      <div class="sub">МИРОВОЕ ГОСПОДСТВО · БОГАТСТВО · ТОП 1</div>
+      <p style="max-width: 700px; margin: 2rem auto; color: #cbb; font-size: 1.2rem; text-shadow: 0 0 10px black;">
+        Клан, видящий всё. Мы — сила, которая изменит расстановку сил на Vanilla+. Шаринган ведёт нас к абсолютной власти.
+      </p>
+    </div>
+  </section>
+
+  <h2 id="goals" class="section-title fade-up">НАШИ АМБИЦИИ</h2>
+  <div class="goals-grid">
+    <div class="goal-card fade-up">
+      <div class="goal-icon"><i class="fas fa-globe"></i></div>
+      <h3>МИРОВОЕ ГОСПОДСТВО</h3>
+      <p>Контроль над сервером Vanilla+. Альянсы, дипломатия и сила шарингана — каждый мир падёт перед The Eye.</p>
+    </div>
+    <div class="goal-card fade-up">
+      <div class="goal-icon"><i class="fas fa-coins"></i></div>
+      <h3>БЕЗГРАНИЧНОЕ БОГАТСТВО</h3>
+      <p>Экономика клана не имеет равных. Ресурсы, валюта, редкие предметы — всё стекается в наши хранилища.</p>
+    </div>
+    <div class="goal-card fade-up">
+      <div class="goal-icon"><i class="fas fa-crown"></i></div>
+      <h3>ТОП 1 НАВСЕГДА</h3>
+      <p>Мы не просто стремимся в топ — мы его удерживаем. The Eye — синоним первого места в Vanilla+.</p>
+    </div>
+    <div class="goal-card fade-up">
+      <div class="goal-icon"><i class="fas fa-chart-line"></i></div>
+      <h3>СИЛЬНЕЙШИЙ РАЗВИВАЮЩИЙСЯ КЛАН</h3>
+      <p>Эволюция каждый день. Тактики, прокачка, PvP-мастерство. Наш прогресс не остановить.</p>
+    </div>
+  </div>
+
+  <div class="about-clan">
+    <div class="about-text fade-up">
+      <h2>THE EYE · ШАРИНГАН</h2>
+      <p>Мы — сообщество элитных игроков Minecraft Vanilla+, объединённых философией шарингана: предвидение, мощь и безупречная координация. Каждый участник — часть всевидящего ока.</p>
+      <p>Клан основан на принципах уважения, дисциплины и стремления к совершенству. Наши враги видят только красное зарево перед поражением.</p>
+    </div>
+    <div class="stats fade-up">
+      <div class="stat-item">
+        <div class="stat-number">10</div>
+        <div class="stat-label">Активных бойцов</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">#1</div>
+        <div class="stat-label">Vanilla+</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">∞</div>
+        <div class="stat-label">Потенциал</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="roster" class="roster fade-up">
+    <h3><i class="fas fa-users" style="margin-right: 15px;"></i>СОСТАВ THE EYE</h3>
+    <div class="roster-grid">
+      <div class="member owner"><i class="fas fa-crown" style="color: gold;"></i> Владелец: Lo1nyyy <span class="tag">@Lo1nyyy</span></div>
+      <div class="member co-owner"><i class="fas fa-star" style="color: silver;"></i> Совлд: wquakqloxx <span class="tag">@wquakq</span></div>
+      <div class="member">mssmurfetta <span class="tag">@xsmurfikx</span></div>
+      <div class="member">vampiredext <span class="tag">@Vampiric_dext</span></div>
+      <div class="member">P3LM3Hb_1337 <span class="tag">@abrobens</span></div>
+      <div class="member">G25eo <span class="tag">@Geo253D</span></div>
+      <div class="member">Bakuya <span class="tag">@neboldyait</span></div>
+    </div>
+  </div>
+
+  <div id="join" class="join-section">
+    <a href="https://t.me/Lo1nyy" target="_blank" class="btn-join fade-up">ВСТУПИТЬ</a>
+    <div class="discord-tag fade-up">
+      <i class="fab fa-telegram"></i> @Lo1nyy · личные сообщения
+    </div>
+    <p style="margin-top: 2rem; opacity: 0.7;">✦ Глаз видит твой потенциал ✦</p>
+  </div>
+
+  <footer>
+    <p>© 2026 THE EYE CLAN · Все права защищены · Шаринган не дремлет</p>
+    <p style="margin-top: 10px; letter-spacing: 2px;">Minecraft Vanilla+ · World Domination · Wealth · #1</p>
+  </footer>
+</div>
+
+<script>
+  (function(){
+    "use strict";
+
+    const canvas = document.getElementById('sharinganCanvas');
+    const ctx = canvas.getContext('2d');
+    const preloader = document.getElementById('preloader');
+    const preloadTitle = document.getElementById('preloadTitle');
+    const mainContent = document.getElementById('main-content');
+    const soundHint = document.getElementById('soundHint');
+    
+    let w = 500, h = 500;
+    canvas.width = w; canvas.height = h;
+    
+    let angle = 0, pulse = 0, animationFrame;
+    let scaryAudio = null, musicEnabled = false;
+    let loadingAudio = new Audio('https://www.image2url.com/r2/default/audio/1776530726591-a9d2f51d-21b6-48f7-8181-efd7cc4f0b33.mp3');
+    loadingAudio.volume = 0.5;
+
+    function drawSharingan(rot = 0, pulseVal = 0) {
+      ctx.clearRect(0, 0, w, h);
+      const cx = w/2, cy = h/2;
+      const baseRadius = 160;
+      const radius = baseRadius + pulseVal * 8;
+      
+      ctx.shadowColor = '#ff1a1a';
+      ctx.shadowBlur = 40;
+      
+      const gradient = ctx.createRadialGradient(cx-15, cy-15, 10, cx, cy, radius+20);
+      gradient.addColorStop(0, '#b3001e');
+      gradient.addColorStop(0.7, '#5a000a');
+      gradient.addColorStop(1, '#1f0003');
+      ctx.fillStyle = gradient;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI*2);
+      ctx.fill();
+      
+      ctx.shadowBlur = 25;
+      ctx.strokeStyle = '#110000';
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI*2);
+      ctx.stroke();
+      
+      ctx.shadowBlur = 30;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius*0.45, 0, Math.PI*2);
+      const grad2 = ctx.createRadialGradient(cx-10, cy-10, 0, cx, cy, radius*0.45);
+      grad2.addColorStop(0, '#1a0000');
+      grad2.addColorStop(1, '#000000');
+      ctx.fillStyle = grad2;
+      ctx.fill();
+      ctx.strokeStyle = '#2a0000';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      
+      ctx.shadowBlur = 20;
+      ctx.beginPath();
+      ctx.arc(cx-25, cy-25, radius*0.12, 0, Math.PI*2);
+      ctx.fillStyle = '#ffdddd';
+      ctx.fill();
+      
+      ctx.shadowBlur = 30;
+      ctx.fillStyle = '#0a0000';
+      ctx.shadowColor = '#b30000';
+      
+      const tomoeCount = 3;
+      const tomoeRadius = radius * 0.7;
+      
+      for (let i = 0; i < tomoeCount; i++) {
+        const baseAngle = (i * 120) * Math.PI / 180 + rot;
+        const tx = cx + Math.cos(baseAngle) * tomoeRadius;
+        const ty = cy + Math.sin(baseAngle) * tomoeRadius;
+        
+        ctx.save();
+        ctx.translate(tx, ty);
+        ctx.rotate(baseAngle + Math.PI/2);
+        
+        const tomoeSize = radius * 0.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, tomoeSize, 0, Math.PI*2);
+        ctx.fillStyle = '#050000';
+        ctx.fill();
+        ctx.strokeStyle = '#2f0000';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        
+        ctx.beginPath();
+        ctx.moveTo(tomoeSize*0.7, -tomoeSize*0.2);
+        ctx.quadraticCurveTo(tomoeSize*1.8, -tomoeSize*0.8, tomoeSize*1.9, tomoeSize*0.5);
+        ctx.lineTo(tomoeSize*1.0, tomoeSize*0.9);
+        ctx.quadraticCurveTo(tomoeSize*1.2, -tomoeSize*0.2, tomoeSize*0.7, -tomoeSize*0.2);
+        ctx.fillStyle = '#030000';
+        ctx.fill();
+        ctx.strokeStyle = '#2c0000';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        
+        ctx.restore();
+      }
+      
+      ctx.shadowBlur = 30;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius+3, 0, Math.PI*2);
+      ctx.strokeStyle = '#b3002b';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      
+      ctx.shadowBlur = 0;
+    }
+    
+    function animatePreloader() {
+      angle += 0.012;
+      pulse = Math.sin(angle * 1.5) * 0.5 + 0.5;
+      drawSharingan(angle, pulse);
+      animationFrame = requestAnimationFrame(animatePreloader);
+    }
+    
+    animatePreloader();
+
+    loadingAudio.play().catch(e => {
+      document.body.addEventListener('click', () => loadingAudio.play(), { once: true });
+    });
+    
+    for (let i=0; i<25; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const size = Math.random() * 8 + 3;
+      p.style.width = size+'px';
+      p.style.height = size+'px';
+      p.style.left = Math.random()*100+'%';
+      p.style.animationDelay = Math.random()*8+'s';
+      p.style.animationDuration = (6 + Math.random()*10)+'s';
+      p.style.background = `rgba(200, 20, 60, ${0.2+Math.random()*0.3})`;
+      document.getElementById('preloaderParticles').appendChild(p);
+    }
+    
+    setTimeout(() => preloadTitle.classList.add('reveal'), 1600);
+    
+    setTimeout(() => {
+      preloader.classList.add('hidden');
+      mainContent.classList.add('visible');
+      if (animationFrame) cancelAnimationFrame(animationFrame);
+      
+      scaryAudio = new Audio('https://www.image2url.com/r2/default/audio/1776530849448-0ad6be5b-bc41-4cad-90b9-93ce0348d5f2.mp3');
+      scaryAudio.loop = true;
+      scaryAudio.volume = 0.25;
+      
+      const enableMusic = () => {
+        if (!musicEnabled) {
+          scaryAudio.play().then(() => {
+            musicEnabled = true;
+            soundHint.style.opacity = '0';
+            soundHint.style.pointerEvents = 'none';
+          }).catch(() => {
+            soundHint.style.opacity = '1';
+            soundHint.style.pointerEvents = 'auto';
+          });
+        }
+      };
+      
+      document.body.addEventListener('click', enableMusic, { once: true });
+      soundHint.addEventListener('click', (e) => {
+        e.stopPropagation();
+        enableMusic();
+      });
+      
+      setTimeout(() => soundHint.style.opacity = '1', 1000);
+      
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) entry.target.classList.add('visible');
+        });
+      }, { threshold: 0.15 });
+      
+      document.querySelectorAll('.fade-up:not(.visible)').forEach(el => observer.observe(el));
+      document.querySelectorAll('.fade-up').forEach(el => {
+        if (el.getBoundingClientRect().top < window.innerHeight-100) el.classList.add('visible');
+      });
+      
+    }, 3000);
+    
+    document.querySelectorAll('.nav-links a').forEach(link => {
+      link.addEventListener('click', function(e) {
+        e.preventDefault();
+        const hash = this.getAttribute('href');
+        if (hash && hash !== '#') {
+          document.querySelector(hash).scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+    
+    const miniEye = document.querySelector('.mini-sharingan');
+    if(miniEye) {
+      miniEye.addEventListener('mouseenter', () => {
+        miniEye.style.transform = 'scale(1.2)';
+        miniEye.style.boxShadow = '0 0 30px #ff3a3a';
+      });
+      miniEye.addEventListener('mouseleave', () => {
+        miniEye.style.transform = 'scale(1)';
+        miniEye.style.boxShadow = '0 0 20px #b3002b';
+      });
+    }
+  })();
+</script>
+</body>
+</html>
